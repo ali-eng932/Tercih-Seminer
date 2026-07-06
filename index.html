@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tercih Dönemi Anketi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2340;
+    --ink-soft:#4A5178;
+    --paper:#F5F3EE;
+    --card:#FFFFFF;
+    --gold:#D9A441;
+    --gold-deep:#B9822A;
+    --sage:#5F8B6E;
+    --line:#E4E1D8;
+    --danger:#C6533F;
+    --radius:14px;
+    --font-display:'Fraunces', serif;
+    --font-body:'Manrope', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+
+  .app{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px 80px;
+    position:relative;
+  }
+
+  .hero{
+    background:var(--ink);
+    color:#fff;
+    border-radius:0 0 28px 28px;
+    padding:56px 40px 64px;
+    margin:0 -24px 48px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:260px; height:260px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(217,164,65,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 14px;
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(28px,4vw,42px);
+    line-height:1.15;
+    margin:0 0 18px;
+    max-width:640px;
+  }
+  .hero p{
+    max-width:560px;
+    color:#D8DAEA;
+    font-size:15.5px;
+    margin:0 0 6px;
+  }
+  .hero p strong{ color:#fff; }
+
+  .path-rail{
+    position:sticky;
+    top:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:36px;
+    float:left;
+    margin:6px 20px 0 0;
+    height:0;
+  }
+  .path-track{
+    position:relative;
+    width:2px;
+    background:var(--line);
+    flex:1;
+  }
+  .path-dot{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:14px;height:14px;
+    border-radius:50%;
+    background:#fff;
+    border:2px solid var(--line);
+    transition:all .25s ease;
+  }
+  .path-dot.done{ background:var(--sage); border-color:var(--sage); }
+  .path-dot.active{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 4px rgba(217,164,65,0.25); }
+
+  .layout{
+    display:flex;
+    align-items:flex-start;
+  }
+  .rail-desktop{ display:block; }
+
+  .form-col{
+    flex:1;
+    min-width:0;
+  }
+
+  .q-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 30px;
+    margin-bottom:20px;
+    position:relative;
+    scroll-margin-top:24px;
+  }
+  .q-tag{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--gold-deep);
+    letter-spacing:0.08em;
+    margin-bottom:10px;
+  }
+  .q-title{
+    font-size:16.5px;
+    font-weight:700;
+    margin:0 0 4px;
+  }
+  .q-title .req{ color:var(--danger); margin-left:3px; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .option{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .option:hover{ border-color:var(--gold); }
+  .option input{ accent-color:var(--gold-deep); width:17px; height:17px; flex-shrink:0; }
+  .option.checked{ border-color:var(--gold-deep); background:#FBF4E4; }
+  .option span{ font-size:14.5px; }
+  .option .diger-input{
+    flex:1;
+    border:none;
+    border-bottom:1px solid var(--line);
+    background:transparent;
+    font-family:var(--font-body);
+    font-size:14px;
+    padding:4px 2px;
+    outline:none;
+  }
+  .option .diger-input:focus{ border-bottom-color:var(--gold-deep); }
+
+  textarea, input[type="text"].plain{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    font-family:var(--font-body);
+    font-size:14.5px;
+    color:var(--ink);
+    resize:vertical;
+    outline:none;
+    transition:border-color .15s;
+  }
+  textarea:focus, input[type="text"].plain:focus{ border-color:var(--gold-deep); }
+  textarea{ min-height:90px; }
+
+  .submit-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:15px;
+    padding:14px 30px;
+    border-radius:999px;
+    background:var(--ink);
+    color:#fff;
+    transition:transform .12s, background .15s;
+  }
+  .btn:hover{ background:#2A335C; transform:translateY(-1px); }
+  .btn:active{ transform:translateY(0); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  .error-note{
+    font-size:13px;
+    color:var(--danger);
+    display:none;
+  }
+  .error-note.show{ display:block; }
+
+  .thanks{
+    display:none;
+    text-align:center;
+    padding:70px 20px 40px;
+  }
+  .thanks.show{ display:block; }
+  .thanks .mark{
+    width:56px;height:56px;border-radius:50%;
+    background:var(--sage); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 22px; font-size:26px;
+  }
+  .thanks h2{
+    font-family:var(--font-display);
+    font-size:26px;
+    margin:0 0 10px;
+  }
+  .thanks p{ color:var(--ink-soft); max-width:420px; margin:0 auto; }
+
+  .hidden{ display:none !important; }
+
+  footer.note{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:30px;
+  }
+
+  .setup-banner{
+    background:#FDF3E3;
+    border:1.5px dashed var(--gold-deep);
+    border-radius:12px;
+    padding:16px 18px;
+    font-size:13px;
+    color:#6B4F1B;
+    margin-bottom:24px;
+    line-height:1.5;
+  }
+  .setup-banner code{
+    background:#fff;
+    padding:2px 6px;
+    border-radius:5px;
+    font-family:var(--font-mono);
+    font-size:12px;
+  }
+
+  @media (max-width: 760px){
+    .hero{ padding:40px 24px 48px; border-radius:0 0 20px 20px; }
+    .rail-desktop{ display:none; }
+    .q-card{ padding:22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="hero">
+    <p class="eyebrow">Meslek Tanıtım Seminerleri</p>
+    <h1>Tercih Dönemi Anketi</h1>
+    <p>Önümüzdeki dönem düzenlenecek meslek tanıtım seminerlerinin planlamasında <strong>sizin fikirlerinizi</strong> almak istiyoruz.</p>
+    <p>Sorulara birden fazla meslek veya bölüm yazabilirsiniz. Teşekkür ederiz.</p>
+  </div>
+
+  <div id="formWrap">
+
+  <!-- Bu banner sadece kurulum tamamlanmadıysa görünür; kurulumu bitirince otomatik kaybolur -->
+  <div class="setup-banner" id="setupBanner">
+    <strong>Kurulum tamamlanmadı:</strong> Yanıtların bir Google E-Tablosu'na kaydedilmesi için bu dosyanın en altındaki
+    <code>GOOGLE_SCRIPT_URL</code> değerini kendi Apps Script bağlantınla değiştirmen gerekiyor. Adımlar için Claude'un
+    verdiği kurulum talimatına bak.
+  </div>
+
+  <div class="layout">
+
+    <div class="path-rail rail-desktop">
+      <div class="path-track" id="pathTrack"></div>
+    </div>
+
+    <div class="form-col">
+
+      <!-- Q1 -->
+      <div class="q-card" data-q="1">
+        <div class="q-tag">SORU 1 / 6</div>
+        <p class="q-title">Okulunuz<span class="req">*</span></p>
+        <div class="options" data-group="okul">
+          <label class="option"><input type="radio" name="okul" value="Cizre Fen Lisesi"><span>Cizre Fen Lisesi</span></label>
+          <label class="option"><input type="radio" name="okul" value="Kars Fen Lisesi"><span>Kars Fen Lisesi</span></label>
+          <label class="option">
+            <input type="radio" name="okul" value="Diğer" id="okulDigerRadio">
+            <span>Diğer:</span>
+            <input type="text" class="diger-input" id="okulDigerInput" placeholder="okulunuzu yazın">
+          </label>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-card" data-q="2">
+        <div class="q-tag">SORU 2 / 6</div>
+        <p class="q-title">Bu yıl üniversite tercihinde bulunacak mısınız?<span class="req">*</span></p>
+        <div class="options" data-group="tercih">
+          <label class="option"><input type="radio" name="tercih" value="Evet"><span>Evet</span></label>
+          <label class="option"><input type="radio" name="tercih" value="Hayır, mezuna kalmayı düşünüyorum"><span>Hayır, mezuna kalmayı düşünüyorum</span></label>
+          <label class="option"><input type="radio" name="tercih" value="Henüz karar vermedim"><span>Henüz karar vermedim</span></label>
+          <label class="option">
+            <input type="radio" name="tercih" value="Diğer" id="tercihDigerRadio">
+            <span>Diğer:</span>
+            <input type="text" class="diger-input" id="tercihDigerInput" placeholder="belirtin">
+          </label>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-card" data-q="3">
+        <div class="q-tag">SORU 3 / 6</div>
+        <p class="q-title">Bu seminerlerde olmasını istediğiniz meslek, bölümler hangileridir?</p>
+        <textarea id="q3" placeholder="Örn. Tıp, Bilgisayar Mühendisliği, Psikoloji..."></textarea>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-card" data-q="4">
+        <div class="q-tag">SORU 4 / 6</div>
+        <p class="q-title">İlgilendiğiniz bölüm veya meslekler hakkında webinar sırasında konuşmacılara yöneltilmesini istediğiniz sorular nelerdir?</p>
+        <textarea id="q4" placeholder="Sormak istediğiniz soruları yazabilirsiniz..."></textarea>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-card" data-q="5">
+        <div class="q-tag">SORU 5 / 6</div>
+        <p class="q-title">Tercih dönemi ile ilgili önerileriniz varsa buraya yazabilirsiniz.</p>
+        <textarea id="q5" placeholder="Önerileriniz..."></textarea>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-card" data-q="6">
+        <div class="q-tag">SORU 6 / 6</div>
+        <p class="q-title">Okulunuzda Meslek Tanıtımı kapsamında düzenlenen seminerler hakkında ne düşünüyorsunuz?</p>
+        <input type="text" class="plain" id="q6" placeholder="Kısa yanıt">
+      </div>
+
+      <div class="submit-bar">
+        <button class="btn" id="submitBtn">Gönder</button>
+        <span class="error-note" id="errorNote">Lütfen yıldızlı (*) soruları yanıtlayın.</span>
+      </div>
+
+      <footer class="note">Yanıtlarınız gizli tutulacak ve yalnızca seminer planlaması için kullanılacaktır.</footer>
+    </div>
+  </div>
+  </div>
+
+  <div class="thanks" id="thanksScreen">
+    <div class="mark">✓</div>
+    <h2>Teşekkür ederiz!</h2>
+    <p>Yanıtınız kaydedildi. Görüşleriniz, önümüzdeki dönem düzenlenecek meslek tanıtım seminerlerinin planlanmasında bizlere yol gösterecek.</p>
+  </div>
+
+</div>
+
+<!-- Google Sheet'e gönderim için gizli iframe + form (sayfa yenilenmeden çalışır) -->
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+<form id="gform" target="hidden_iframe" method="POST" style="display:none;">
+  <input type="text" name="okul" id="f_okul">
+  <input type="text" name="universite_tercihi" id="f_universite_tercihi">
+  <input type="text" name="istenilen_meslekler" id="f_istenilen_meslekler">
+  <input type="text" name="webinar_sorulari" id="f_webinar_sorulari">
+  <input type="text" name="oneriler" id="f_oneriler">
+  <input type="text" name="seminer_gorusu" id="f_seminer_gorusu">
+</form>
+
+<script>
+  // === BURAYI DEĞİŞTİR ===
+  // Google Apps Script'i "Web App" olarak yayınladıktan sonra sana verilen
+  // linki aşağıya, tırnak işaretlerinin arasına yapıştır.
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxcP0M7Qohw4Cm_XE_OA1DBmljalnyZLfHqOqEdJj56CUzD390rpWAqnjJLDFFB8DsskA/exec";
+  // ========================
+
+  if(GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("BURAYA_")){
+    document.getElementById('setupBanner').classList.add('hidden');
+    document.getElementById('gform').setAttribute('action', GOOGLE_SCRIPT_URL);
+  }
+
+(function(){
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const track = document.getElementById('pathTrack');
+
+  cards.forEach((card, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'path-dot';
+    dot.style.top = (i / (cards.length - 1) * 100) + '%';
+    dot.dataset.q = card.dataset.q;
+    track.appendChild(dot);
+  });
+  const dots = Array.from(track.querySelectorAll('.path-dot'));
+
+  function markOption(input){
+    const wrap = input.closest('.options');
+    if(!wrap) return;
+    wrap.querySelectorAll('.option').forEach(o => o.classList.remove('checked'));
+    input.closest('.option').classList.add('checked');
+  }
+
+  document.querySelectorAll('input[type=radio]').forEach(r => {
+    r.addEventListener('change', () => { markOption(r); updateProgress(); });
+  });
+
+  ['okulDigerInput','tercihDigerInput'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const radioId = id.replace('Input','Radio');
+      document.getElementById(radioId).checked = true;
+      markOption(document.getElementById(radioId));
+      updateProgress();
+    });
+  });
+
+  ['q3','q4','q5','q6'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateProgress);
+  });
+
+  function isAnswered(q){
+    if(q === '1') return !!document.querySelector('input[name=okul]:checked');
+    if(q === '2') return !!document.querySelector('input[name=tercih]:checked');
+    if(q === '3') return document.getElementById('q3').value.trim().length > 0;
+    if(q === '4') return document.getElementById('q4').value.trim().length > 0;
+    if(q === '5') return document.getElementById('q5').value.trim().length > 0;
+    if(q === '6') return document.getElementById('q6').value.trim().length > 0;
+    return false;
+  }
+
+  function updateProgress(){
+    dots.forEach(d => {
+      d.classList.toggle('done', isAnswered(d.dataset.q));
+    });
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const q = entry.target.dataset.q;
+      const dot = dots.find(d => d.dataset.q === q);
+      if(!dot) return;
+      if(entry.isIntersecting){
+        dots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+  cards.forEach(c => observer.observe(c));
+
+  updateProgress();
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const okul = document.querySelector('input[name=okul]:checked');
+    const tercih = document.querySelector('input[name=tercih]:checked');
+    const errorNote = document.getElementById('errorNote');
+
+    if(!okul || !tercih){
+      errorNote.classList.add('show');
+      const target = !okul ? cards[0] : cards[1];
+      target.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    errorNote.classList.remove('show');
+
+    if(GOOGLE_SCRIPT_URL.includes("BURAYA_")){
+      alert("Kurulum eksik: lütfen dosyanın sonundaki GOOGLE_SCRIPT_URL değerini ayarla. (Kurulum talimatına bak.)");
+      return;
+    }
+
+    const okulValue = okul.value === 'Diğer' ? (document.getElementById('okulDigerInput').value.trim() || 'Diğer') : okul.value;
+    const tercihValue = tercih.value === 'Diğer' ? (document.getElementById('tercihDigerInput').value.trim() || 'Diğer') : tercih.value;
+
+    document.getElementById('f_okul').value = okulValue;
+    document.getElementById('f_universite_tercihi').value = tercihValue;
+    document.getElementById('f_istenilen_meslekler').value = document.getElementById('q3').value.trim();
+    document.getElementById('f_webinar_sorulari').value = document.getElementById('q4').value.trim();
+    document.getElementById('f_oneriler').value = document.getElementById('q5').value.trim();
+    document.getElementById('f_seminer_gorusu').value = document.getElementById('q6').value.trim();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Gönderiliyor...';
+
+    document.getElementById('gform').submit();
+
+    // iframe'in yüklenmesini kesin olarak dinlemek yerine kısa bir gecikmeyle
+    // teşekkür ekranını gösteriyoruz (Apps Script yönlendirmesi çapraz kaynak
+    // olduğu için iframe içeriğini okuyamayız, sadece gönderimin gittiğini varsayarız).
+    setTimeout(() => {
+      document.getElementById('formWrap').classList.add('hidden');
+      document.getElementById('thanksScreen').classList.add('show');
+    }, 900);
+  });
+})();
+</script>
+
+</body>
+</html>
